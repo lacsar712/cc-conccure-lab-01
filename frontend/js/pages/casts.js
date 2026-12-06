@@ -23,6 +23,24 @@
         await refresh();
       } catch (ex) { CU.flash(ex, true); }
     };
+    document.getElementById("collect-form").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const fd = new FormData(e.target);
+        const blocks = fd.getAll("blocks");
+        const cast_no = String(fd.get("cast_no") || "").trim();
+        await CU.post(api + "/collect", { cast_no, blocks });
+        CU.flash("收浆已升正：A/B/C 三行明细同事务落账", false);
+        await refresh();
+      } catch (ex) { CU.flash(ex, true); }
+    };
+    document.getElementById("btn-detail").onclick = async () => {
+      try {
+        const id = document.getElementById("detail-id").value.trim();
+        const out = await CU.get(api + "/detail?id=" + encodeURIComponent(id));
+        document.getElementById("detail-out").textContent = JSON.stringify(out.item, null, 2);
+      } catch (ex) { CU.flash(ex, true); }
+    };
     document.getElementById("btn-cross").onclick = async () => {
       try {
         const ref = document.getElementById("cross-ref").value.trim();

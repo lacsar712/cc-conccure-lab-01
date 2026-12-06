@@ -82,6 +82,25 @@ def search_keyword(kw: str) -> list[dict[str, Any]]:
     return [r for r in rows if kw in "|".join(str(v) for v in r.values())]
 
 
+def pending_marks() -> dict[str, Any]:
+    """拆模待编号附页：读集合分叉 —— 齐套组可编号，缺块组入待补集合。
+
+    缺块码与浇筑列表/浇筑详情同码（同走 casts_svc.completeness_rows 派生）；
+    缺块凭证在本页不得读成可编号。
+    """
+    from services.casts_svc import completeness_rows
+
+    rows = completeness_rows()
+    numberable = [r for r in rows if r["numberable"]]
+    pending = [r for r in rows if not r["numberable"]]
+    return {
+        "title": "拆模待编号附页",
+        "numberable": numberable,
+        "pending": pending,
+        "note": "缺块组不得编号；A/B/C 齐套整笔收浆升正后自动转入可编号。",
+    }
+
+
 def summarize() -> dict[str, Any]:
     rows = list_items(500)
     by: dict[str, int] = {}

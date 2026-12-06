@@ -129,6 +129,43 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.board()) + (None, None, None)
 
+    if method == "POST" and path == "/api/casts/collect":
+        # 收浆写口：主记录升正与 A/B/C 三行明细同一事务；缺块整笔回滚
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        from services import casts_svc
+        try:
+            item = casts_svc.collect_slurry(body or {}, u["username"])
+        except casts_svc.CollectConflict as e:
+            return json_bytes({"error": str(e)}, 409) + (None, None, None)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"item": item}) + (None, None, None)
+    if method == "GET" and path == "/api/casts/detail":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        from services import casts_svc
+        try:
+            item_id = int(req.query.get("id") or "0")
+        except Exception:
+            return json_bytes({"error": "bad id"}, 400) + (None, None, None)
+        try:
+            return json_bytes({"item": casts_svc.detail(item_id)}) + (None, None, None)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 404) + (None, None, None)
+    if method == "GET" and path == "/api/demolds/pending":
+        # 拆模待编号附页：齐套组可编号，缺块组入待补集合（同码露出）
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        from services import demolds_svc
+        return json_bytes(demolds_svc.pending_marks()) + (None, None, None)
+
     from services import API_MAP
     for slug, modname in API_MAP.items():
         base = f"/api/{slug}"

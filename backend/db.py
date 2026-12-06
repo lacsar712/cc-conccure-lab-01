@@ -20,6 +20,17 @@ CREATE TABLE IF NOT EXISTS cast_batch(
   created_at TEXT,
   updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS cast_specimen(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  cast_no TEXT NOT NULL,
+  block_code TEXT NOT NULL,
+  status TEXT NOT NULL,
+  note TEXT,
+  actor TEXT,
+  created_at TEXT,
+  updated_at TEXT,
+  UNIQUE(cast_no, block_code)
+);
 CREATE TABLE IF NOT EXISTS demold_mark(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   demold_no TEXT NOT NULL,

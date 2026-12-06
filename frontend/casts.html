@@ -31,6 +31,28 @@
       </form>
     </section>
     <section class="card">
+      <h2>收浆（主记录与 A/B/C 三行明细同一事务，缺块整笔回滚）</h2>
+      <form id="collect-form" class="grid-form" data-write-only>
+        <label>cast_no<input name="cast_no" type="text" required /></label>
+        <label>试块明细
+          <span class="row">
+            <label><input type="checkbox" name="blocks" value="A" checked /> A</label>
+            <label><input type="checkbox" name="blocks" value="B" checked /> B</label>
+            <label><input type="checkbox" name="blocks" value="C" checked /> C</label>
+          </span>
+        </label>
+        <button type="submit" data-write-only>收浆</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>浇筑详情（缺块码 / 可补块）</h2>
+      <div class="row">
+        <label>记录 id<input id="detail-id" type="number" placeholder="id" /></label>
+        <button type="button" id="btn-detail">查看详情</button>
+      </div>
+      <pre id="detail-out" class="mono"></pre>
+    </section>
+    <section class="card">
       <h2>工序汇总</h2>
       <pre id="summary-box" class="mono"></pre>
     </section>

@@ -26,13 +26,26 @@ def snapshot(ref: str = "") -> dict[str, Any]:
             "ok": ok,
             "detail": ("已有记录" if ok else "尚无记录") + (f" · 引用={ref}" if ref else ""),
         })
+    # 收浆齐套门闩：缺块凭证不得当成可编号绿；缺块码与浇筑页/待编号附页同码
+    from services.casts_svc import completeness_rows
+    completeness = completeness_rows()
+    gaps = [r for r in completeness if not r["numberable"]]
+    checks.append({
+        "title": "收浆齐套",
+        "ok": not gaps,
+        "detail": (
+            "全部齐套，可编号"
+            if not gaps
+            else "缺块待补:" + "；".join(f"{r['cast_no']}={r['gap_code']}" for r in gaps)
+        ) + (f" · 引用={ref}" if ref else ""),
+    })
     from services.rules import rules_bundle
     return {
         "ref": ref,
         "pages": out,
         "rules": rules_bundle(),
         "readiness": {
-            "summary_zh": "联读齐套概览（基线占位，功能题再钉门闩）",
+            "summary_zh": "联读齐套概览（已钉收浆齐套门闩：缺块凭证不放绿）",
             "checks": checks,
         },
     }
@@ -43,7 +56,8 @@ def triage() -> dict[str, Any]:
     snap = snapshot()
     for c in snap["readiness"]["checks"]:
         if not c["ok"]:
-            items.append({"kind": "缺册", "ref": c["title"], "text": c["detail"]})
+            kind = "缺块" if c["title"] == "收浆齐套" else "缺册"
+            items.append({"kind": kind, "ref": c["title"], "text": c["detail"]})
     from services.rules import all_rule_entries
     for e in all_rule_entries():
         if e.get("status") in {"草稿", "试焙", "试煮", "试凝", "试拆", "试配", "失败"}:
